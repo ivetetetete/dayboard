@@ -1,0 +1,103 @@
+@import "tailwindcss";
+
+:root {
+  --font-sans: 'Plus Jakarta Sans', 'DM Sans', system-ui, -apple-system, sans-serif;
+  --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+}
+
+.font-editorial {
+  --font-display: 'Playfair Display', Georgia, serif;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.bg-pattern-plain {
+  background-color: var(--bg);
+}
+
+.bg-pattern-gradient {
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(circle at 12% 10%, var(--bg-accent) 0%, transparent 45%),
+    radial-gradient(circle at 88% 85%, var(--bg-accent) 0%, transparent 48%),
+    linear-gradient(180deg, var(--bg-accent-2) 0%, var(--bg) 100%);
+}
+
+.bg-pattern-dots {
+  background-color: var(--bg);
+  background-image: radial-gradient(var(--dot-color) 1.25px, transparent 1.25px);
+  background-size: 22px 22px;
+}
+
+/* Responsive customizable widget spans */
+.widget-grid-item {
+  grid-column: span 1 / span 1;
+  grid-row: span var(--widget-row-span, 2) / span var(--widget-row-span, 2);
+}
+
+@media (min-width: 768px) {
+  .widget-grid-item {
+    grid-column: span min(var(--widget-col-span, 1), 2) /
+      span min(var(--widget-col-span, 1), 2);
+  }
+}
+
+@media (min-width: 1024px) {
+  .widget-grid-item {
+    grid-column: span var(--widget-col-span, 1) /
+      span var(--widget-col-span, 1);
+  }
+}
+
+/* Digital clock digit flip/roll animation */
+@keyframes digitFlipIn {
+  0% {
+    opacity: 0;
+    transform: translateY(-28%) rotateX(55deg) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) rotateX(0deg) scale(1);
+  }
+}
+
+@keyframes colonPulse {
+  0%, 100% {
+    opacity: 0.9;
+  }
+  50% {
+    opacity: 0.25;
+  }
+}
+
+.clock-digit-anim {
+  display: inline-block;
+  transform-origin: center center;
+  animation: digitFlipIn 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.clock-colon-pulse {
+  animation: colonPulse 1.6s ease-in-out infinite;
+}
+
+/* Subtle scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 9999px;
+}
