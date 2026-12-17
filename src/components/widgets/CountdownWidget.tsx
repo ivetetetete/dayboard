@@ -3,12 +3,15 @@ import { Check, ChevronLeft, ChevronRight, Pencil, Plus, Trash2, X } from 'lucid
 import { LOCALE_MAP, type Translations } from '../../i18n/translations'
 import type { CountdownItem, Language } from '../../types'
 import {
+  WidgetActionButton,
   WidgetSettingsButton,
   WidgetSettingsModal,
 } from '../WidgetSettingsModal'
 
 interface CountdownWidgetProps {
   countdowns: CountdownItem[]
+  colSpan: number
+  rowSpan: number
   language: Language
   t: Translations
   onUpdateCountdowns: (next: CountdownItem[]) => void
@@ -42,10 +45,12 @@ function detailedDiff(dateStr: string, timeStr: string, nowMs: number) {
 
 export function CountdownWidget({
   countdowns,
+  rowSpan,
   language,
   t,
   onUpdateCountdowns,
 }: CountdownWidgetProps) {
+  const isCompactHeight = rowSpan === 1
   const [activeIdx, setActiveIdx] = useState(0)
   const [modalOpen, setModalOpen] = useState(false)
   const [editingId, setEditingId] = useState<string | null>(null)
@@ -140,12 +145,24 @@ export function CountdownWidget({
     : ''
 
   return (
-    <div className="group/cd relative flex h-full w-full flex-col items-center justify-center gap-1.5 overflow-hidden text-center">
-      <WidgetSettingsButton
-        onClick={() => setModalOpen(true)}
-        title={t.countdownSettingsTitle}
-        className="absolute right-0 top-0 z-10 opacity-0 group-hover/cd:opacity-100 focus:opacity-100"
-      />
+    <div
+      className={`group/cd relative flex h-full w-full flex-col items-center justify-center overflow-hidden text-center ${
+        isCompactHeight ? 'gap-1' : 'gap-1.5'
+      }`}
+    >
+      <div className="absolute right-0 top-0 z-10 flex items-center gap-1 opacity-0 transition group-hover/cd:opacity-100 focus-within:opacity-100">
+        <WidgetActionButton
+          onClick={() => setModalOpen(true)}
+          title={t.addCountdown}
+          variant="accent"
+        >
+          <Plus className="h-3.5 w-3.5" />
+        </WidgetActionButton>
+        <WidgetSettingsButton
+          onClick={() => setModalOpen(true)}
+          title={t.countdownSettingsTitle}
+        />
+      </div>
 
       {!current ? (
         <button
@@ -158,8 +175,12 @@ export function CountdownWidget({
         </button>
       ) : detailed ? (
         /* Detailed live countdown (Days · Hours · Minutes · Seconds) */
-        <div className="flex w-full flex-col items-center justify-center gap-2">
-          <div className="flex flex-wrap items-baseline justify-center gap-2 @xs:gap-3 @sm:gap-4">
+        <div
+          className={`flex w-full flex-col items-center justify-center ${
+            isCompactHeight ? 'gap-1' : 'gap-2'
+          }`}
+        >
+          <div className="flex flex-wrap items-baseline justify-center gap-1.5 @xs:gap-3 @sm:gap-4">
             {(
               [
                 [String(detailed.days), t.unitDays],
@@ -169,10 +190,16 @@ export function CountdownWidget({
               ] as const
             ).map(([val, unit], idx) => (
               <div key={idx} className="flex items-baseline gap-0.5">
-                <span className="font-display text-4xl font-extrabold leading-none tracking-tighter tabular-nums text-[var(--accent)] @xs:text-5xl @sm:text-6xl @md:text-7xl">
+                <span
+                  className={`font-display font-extrabold leading-none tracking-tighter tabular-nums text-[var(--accent)] ${
+                    isCompactHeight
+                      ? 'text-2xl @xs:text-3xl @sm:text-4xl'
+                      : 'text-4xl @xs:text-5xl @sm:text-6xl @md:text-7xl'
+                  }`}
+                >
                   {val}
                 </span>
-                <span className="text-xs font-bold uppercase text-[var(--text-muted)] @sm:text-sm @md:text-base">
+                <span className="text-[10px] font-bold uppercase text-[var(--text-muted)] @sm:text-sm @md:text-base">
                   {unit}
                 </span>
               </div>
@@ -180,33 +207,56 @@ export function CountdownWidget({
           </div>
 
           <div className="min-w-0 max-w-full">
-            <p className="truncate text-sm font-semibold text-[var(--text)] @sm:text-base @md:text-lg">
+            <p
+              className={`truncate font-semibold text-[var(--text)] ${
+                isCompactHeight ? 'text-xs' : 'text-sm @sm:text-base @md:text-lg'
+              }`}
+            >
               {current.title}
             </p>
-            <p className="mt-0.5 truncate text-xs font-medium text-[var(--text-muted)] @sm:text-sm">
-              {detailed.passed
-                ? `${t.countdownPassed(Math.max(1, detailed.days))} · ${formattedDate}`
-                : formattedDate}
-            </p>
+            {!isCompactHeight && (
+              <p className="mt-0.5 truncate text-xs font-medium text-[var(--text-muted)] @sm:text-sm">
+                {detailed.passed
+                  ? `${t.countdownPassed(Math.max(1, detailed.days))} · ${formattedDate}`
+                  : formattedDate}
+              </p>
+            )}
           </div>
         </div>
       ) : (
         /* Days-only big hero countdown */
-        <div className="flex flex-col items-center justify-center gap-1.5 @md:flex-row @md:gap-6 @md:text-left">
-          <div className="font-display text-6xl font-extrabold leading-none tracking-tighter tabular-nums text-[var(--accent)] @xs:text-7xl @sm:text-8xl @md:text-9xl">
+        <div
+          className={`flex items-center justify-center ${
+            isCompactHeight
+              ? 'flex-row gap-3 text-left'
+              : 'flex-col gap-1.5 @md:flex-row @md:gap-6 @md:text-left'
+          }`}
+        >
+          <div
+            className={`font-display font-extrabold leading-none tracking-tighter tabular-nums text-[var(--accent)] ${
+              isCompactHeight
+                ? 'text-4xl @sm:text-5xl'
+                : 'text-6xl @xs:text-7xl @sm:text-8xl @md:text-9xl'
+            }`}
+          >
             {Math.abs(diffDays)}
           </div>
 
           <div className="min-w-0">
-            <p className="text-sm font-semibold text-[var(--text)] @sm:text-base @md:text-lg">
+            <p
+              className={`font-semibold text-[var(--text)] ${
+                isCompactHeight ? 'text-xs @sm:text-sm' : 'text-sm @sm:text-base @md:text-lg'
+              }`}
+            >
               {diffDays === 0
                 ? t.countdownToday
                 : diffDays > 0
                   ? t.daysLeft(diffDays)
                   : t.countdownPassed(Math.abs(diffDays))}
             </p>
-            <p className="mt-0.5 max-w-full truncate text-xs font-medium text-[var(--text-muted)] @sm:text-sm @md:text-base">
-              {current.title} · {formattedDate}
+            <p className="mt-0.5 max-w-full truncate text-[11px] font-medium text-[var(--text-muted)] @sm:text-sm @md:text-base">
+              {current.title}
+              {!isCompactHeight ? ` · ${formattedDate}` : ''}
             </p>
           </div>
         </div>

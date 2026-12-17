@@ -3,6 +3,7 @@ import { Check, Flame, Plus, Trash2 } from 'lucide-react'
 import { LOCALE_MAP, type Translations } from '../../i18n/translations'
 import type { HabitItem, Language } from '../../types'
 import {
+  WidgetActionButton,
   WidgetSettingsButton,
   WidgetSettingsModal,
 } from '../WidgetSettingsModal'
@@ -100,11 +101,19 @@ export function HabitsWidget({
 
   return (
     <div className="group/habits relative flex h-full flex-col gap-2">
-      <WidgetSettingsButton
-        onClick={() => setModalOpen(true)}
-        title={t.habitsSettingsTitle}
-        className="absolute right-0 top-0 z-10 opacity-0 group-hover/habits:opacity-100 focus:opacity-100"
-      />
+      <div className="absolute right-0 top-0 z-10 flex items-center gap-1 opacity-0 transition group-hover/habits:opacity-100 focus-within:opacity-100">
+        <WidgetActionButton
+          onClick={() => setModalOpen(true)}
+          title={t.add}
+          variant="accent"
+        >
+          <Plus className="h-3.5 w-3.5" />
+        </WidgetActionButton>
+        <WidgetSettingsButton
+          onClick={() => setModalOpen(true)}
+          title={t.habitsSettingsTitle}
+        />
+      </div>
 
       {habits.length === 0 ? (
         <button

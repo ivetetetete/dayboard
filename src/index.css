@@ -89,6 +89,80 @@ body {
   animation: colonPulse 1.6s ease-in-out infinite;
 }
 
+/* Virtual pet cozy animations */
+@keyframes petBreathe {
+  0%, 100% {
+    transform: translateY(0) scaleY(1);
+  }
+  50% {
+    transform: translateY(-2px) scaleY(1.02);
+  }
+}
+
+@keyframes petBounce {
+  0%, 100% {
+    transform: translateY(0) scale(1);
+  }
+  35% {
+    transform: translateY(-8px) scale(1.04);
+  }
+  70% {
+    transform: translateY(-2px) scale(0.98);
+  }
+}
+
+@keyframes petTailWag {
+  0%, 100% {
+    transform: rotate(-8deg);
+  }
+  50% {
+    transform: rotate(12deg);
+  }
+}
+
+@keyframes petFloatUp {
+  0% {
+    opacity: 0;
+    transform: translateY(6px) scale(0.75);
+  }
+  25% {
+    opacity: 1;
+    transform: translateY(-4px) scale(1.05);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-22px) scale(0.9);
+  }
+}
+
+.pet-breathe {
+  animation: petBreathe 3.2s ease-in-out infinite;
+  transform-origin: center bottom;
+}
+
+.pet-bounce {
+  animation: petBounce 600ms cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  transform-origin: center bottom;
+}
+
+.pet-tail {
+  animation: petTailWag 2.4s ease-in-out infinite;
+  transform-origin: 78% 72%;
+}
+
+.pet-tail-fast {
+  animation: petTailWag 0.45s ease-in-out infinite;
+  transform-origin: 78% 72%;
+}
+
+.pet-float-up {
+  animation: petFloatUp 1.3s ease-out forwards;
+}
+
+.pet-zzz {
+  animation: petFloatUp 2.2s ease-in-out infinite;
+}
+
 /* Subtle scrollbar */
 ::-webkit-scrollbar {
   width: 6px;

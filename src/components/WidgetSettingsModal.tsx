@@ -32,11 +32,44 @@ export function WidgetSettingsButton({
   )
 }
 
+interface WidgetActionButtonProps {
+  onClick: () => void
+  title: string
+  children: ReactNode
+  className?: string
+  variant?: 'subtle' | 'accent'
+}
+
+export function WidgetActionButton({
+  onClick,
+  title,
+  children,
+  className = '',
+  variant = 'subtle',
+}: WidgetActionButtonProps) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      title={title}
+      aria-label={title}
+      className={`inline-flex items-center justify-center rounded-xl p-1.5 shadow-xs transition ${
+        variant === 'accent'
+          ? 'bg-[var(--accent)] text-[var(--accent-fg)] hover:opacity-90'
+          : 'border border-[var(--border)] bg-[var(--surface-subtle)] text-[var(--text-muted)] hover:border-[var(--accent)] hover:text-[var(--accent)]'
+      } ${className}`}
+    >
+      {children}
+    </button>
+  )
+}
+
 interface WidgetSettingsModalProps {
   open: boolean
   title: string
   closeLabel: string
   onClose: () => void
+  maxWidthClass?: string
   children: ReactNode
 }
 
@@ -45,6 +78,7 @@ export function WidgetSettingsModal({
   title,
   closeLabel,
   onClose,
+  maxWidthClass = 'max-w-sm',
   children,
 }: WidgetSettingsModalProps) {
   useEffect(() => {
@@ -69,7 +103,7 @@ export function WidgetSettingsModal({
         aria-modal="true"
         aria-label={title}
         onClick={(e) => e.stopPropagation()}
-        className="relative z-10 flex max-h-[85vh] w-full max-w-sm flex-col rounded-2xl border border-[var(--border)] bg-[var(--surface)] text-[var(--text)] shadow-2xl"
+        className={`relative z-10 flex max-h-[85vh] w-full ${maxWidthClass} flex-col rounded-2xl border border-[var(--border)] bg-[var(--surface)] text-[var(--text)] shadow-2xl`}
       >
         <div className="flex shrink-0 items-center justify-between border-b border-[var(--border)] px-5 py-4">
           <h3 className="font-display text-base font-semibold">{title}</h3>

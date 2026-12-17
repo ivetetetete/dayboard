@@ -8,6 +8,8 @@ import {
 
 interface ClockWidgetProps {
   config: ClockConfig
+  colSpan: number
+  rowSpan: number
   language: Language
   t: Translations
   onUpdateConfig: (next: ClockConfig) => void
@@ -21,18 +23,24 @@ function AnimatedDigit({
   char,
   styleVariant,
   small = false,
+  compact = false,
 }: {
   char: string
   styleVariant: ClockVisualStyle
   small?: boolean
+  compact?: boolean
 }) {
   if (styleVariant === 'digital') {
     return (
       <span
         className={`relative inline-flex items-center justify-center overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)] font-display font-bold tabular-nums text-[var(--text)] shadow-xs ${
           small
-            ? 'h-10 w-8 text-2xl @sm:h-12 @sm:w-9 @sm:text-3xl @md:h-14 @md:w-11 @md:text-4xl'
-            : 'h-16 w-12 text-5xl @xs:h-20 @xs:w-14 @xs:text-6xl @sm:h-24 @sm:w-[4.5rem] @sm:text-7xl @md:h-28 @md:w-[5.5rem] @md:text-8xl @lg:h-32 @lg:w-[6.25rem] @lg:text-[6.5rem]'
+            ? compact
+              ? 'h-7 w-6 text-lg'
+              : 'h-10 w-8 text-2xl @sm:h-12 @sm:w-9 @sm:text-3xl @md:h-14 @md:w-11 @md:text-4xl'
+            : compact
+              ? 'h-11 w-8 text-3xl @sm:h-12 @sm:w-9 @sm:text-4xl'
+              : 'h-16 w-12 text-5xl @xs:h-20 @xs:w-14 @xs:text-6xl @sm:h-24 @sm:w-[4.5rem] @sm:text-7xl @md:h-28 @md:w-[5.5rem] @md:text-8xl @lg:h-32 @lg:w-[6.25rem] @lg:text-[6.5rem]'
         }`}
         style={{ perspective: '240px' }}
       >
@@ -53,8 +61,12 @@ function AnimatedDigit({
         styleVariant === 'minimal' ? 'font-medium' : 'font-bold'
       } ${
         small
-          ? 'text-2xl opacity-70 @sm:text-3xl @md:text-4xl'
-          : 'text-6xl @xs:text-7xl @sm:text-8xl @md:text-9xl @lg:text-[8.5rem]'
+          ? compact
+            ? 'text-lg opacity-70'
+            : 'text-2xl opacity-70 @sm:text-3xl @md:text-4xl'
+          : compact
+            ? 'text-4xl @sm:text-5xl'
+            : 'text-6xl @xs:text-7xl @sm:text-8xl @md:text-9xl @lg:text-[8.5rem]'
       }`}
       style={{ perspective: '240px' }}
     >
@@ -67,10 +79,12 @@ function AnimatedDigit({
 
 export function ClockWidget({
   config,
+  rowSpan,
   language,
   t,
   onUpdateConfig,
 }: ClockWidgetProps) {
+  const isCompactHeight = rowSpan === 1
   const [now, setNow] = useState(() => new Date())
   const [modalOpen, setModalOpen] = useState(false)
 
@@ -116,7 +130,13 @@ export function ClockWidget({
       />
 
       {showGreeting && (
-        <p className="mb-2 text-xs font-medium text-[var(--text-muted)] @sm:mb-3 @sm:text-sm">
+        <p
+          className={`font-medium text-[var(--text-muted)] ${
+            isCompactHeight
+              ? 'mb-1 text-[11px]'
+              : 'mb-2 text-xs @sm:mb-3 @sm:text-sm'
+          }`}
+        >
           {greeting}
           {config.greetingName ? (
             <span className="font-semibold text-[var(--text)]">
@@ -128,44 +148,82 @@ export function ClockWidget({
 
       <div className="flex flex-wrap items-baseline justify-center gap-1 @sm:gap-1.5">
         <div className="flex items-center gap-1">
-          <AnimatedDigit char={hh[0]} styleVariant={visualStyle} />
-          <AnimatedDigit char={hh[1]} styleVariant={visualStyle} />
+          <AnimatedDigit
+            char={hh[0]}
+            styleVariant={visualStyle}
+            compact={isCompactHeight}
+          />
+          <AnimatedDigit
+            char={hh[1]}
+            styleVariant={visualStyle}
+            compact={isCompactHeight}
+          />
         </div>
 
         <span
           className={`clock-colon-pulse font-display font-bold text-[var(--accent)] ${
-            visualStyle === 'digital'
-              ? 'mx-0.5 text-4xl @sm:text-6xl @md:text-7xl @lg:text-8xl'
-              : 'mx-0.5 text-5xl @sm:text-7xl @md:text-8xl @lg:text-9xl'
+            isCompactHeight
+              ? 'mx-0.5 text-2xl @sm:text-3xl'
+              : visualStyle === 'digital'
+                ? 'mx-0.5 text-4xl @sm:text-6xl @md:text-7xl @lg:text-8xl'
+                : 'mx-0.5 text-5xl @sm:text-7xl @md:text-8xl @lg:text-9xl'
           }`}
         >
           :
         </span>
 
         <div className="flex items-center gap-1">
-          <AnimatedDigit char={mm[0]} styleVariant={visualStyle} />
-          <AnimatedDigit char={mm[1]} styleVariant={visualStyle} />
+          <AnimatedDigit
+            char={mm[0]}
+            styleVariant={visualStyle}
+            compact={isCompactHeight}
+          />
+          <AnimatedDigit
+            char={mm[1]}
+            styleVariant={visualStyle}
+            compact={isCompactHeight}
+          />
         </div>
 
         {config.showSeconds && (
           <div className="ml-1 flex items-center gap-0.5 self-end pb-1 @sm:ml-1.5 @sm:gap-1">
-            <span className="font-display text-lg font-bold text-[var(--text-muted)] @sm:text-2xl">
+            <span
+              className={`font-display font-bold text-[var(--text-muted)] ${
+                isCompactHeight ? 'text-sm' : 'text-lg @sm:text-2xl'
+              }`}
+            >
               :
             </span>
-            <AnimatedDigit char={ss[0]} styleVariant={visualStyle} small />
-            <AnimatedDigit char={ss[1]} styleVariant={visualStyle} small />
+            <AnimatedDigit
+              char={ss[0]}
+              styleVariant={visualStyle}
+              small
+              compact={isCompactHeight}
+            />
+            <AnimatedDigit
+              char={ss[1]}
+              styleVariant={visualStyle}
+              small
+              compact={isCompactHeight}
+            />
           </div>
         )}
 
         {!config.use24h && (
-          <span className="ml-1.5 self-end pb-1.5 text-xs font-bold tracking-wider text-[var(--accent)] @sm:text-sm">
+          <span className="ml-1.5 self-end pb-1 text-[11px] font-bold tracking-wider text-[var(--accent)] @sm:text-sm">
             {period}
           </span>
         )}
       </div>
 
       {showDate && (
-        <p className="mt-2.5 text-xs font-medium text-[var(--text-muted)] @sm:mt-3.5 @sm:text-sm">
+        <p
+          className={`font-medium text-[var(--text-muted)] ${
+            isCompactHeight
+              ? 'mt-1 truncate text-[11px]'
+              : 'mt-2.5 text-xs @sm:mt-3.5 @sm:text-sm'
+          }`}
+        >
           {capitalizedDate}
         </p>
       )}

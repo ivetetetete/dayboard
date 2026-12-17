@@ -27,6 +27,10 @@ export type WidgetType =
   | 'countdown'
   | 'photo'
   | 'quote'
+  | 'spotify'
+  | 'search'
+  | 'mood'
+  | 'pet'
 
 export type WidgetSize = '1x1' | '2x1' | '1x2' | '2x2'
 
@@ -103,6 +107,44 @@ export interface QuoteConfig {
   useCustom: boolean
 }
 
+export interface SpotifyConfig {
+  clientId: string
+}
+
+export type SearchEngineId =
+  | 'google'
+  | 'duckduckgo'
+  | 'youtube'
+  | 'wikipedia'
+  | 'github'
+
+export interface SearchConfig {
+  engine: SearchEngineId
+  openInNewTab: boolean
+  searchBoard: boolean
+}
+
+export type MoodLevel = 1 | 2 | 3 | 4 | 5
+
+export interface MoodEntry {
+  date: string // YYYY-MM-DD
+  level: MoodLevel
+  note?: string
+  updatedAt: number
+}
+
+export type PetKind = 'lana' | 'olaf'
+
+export interface PetState {
+  pet: PetKind
+  hunger: number // 0..100
+  happiness: number // 0..100
+  energy: number // 0..100
+  xp: number
+  sleeping: boolean
+  lastUpdatedAt: number
+}
+
 export interface WidgetInstance {
   id: string
   type: WidgetType
@@ -122,6 +164,10 @@ export interface WidgetInstance {
   countdowns?: CountdownItem[]
   photos?: PhotoItem[]
   quoteConfig?: QuoteConfig
+  spotifyConfig?: SpotifyConfig
+  searchConfig?: SearchConfig
+  moodEntries?: MoodEntry[]
+  petState?: PetState
 }
 
 export interface AppearanceSettings {

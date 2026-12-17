@@ -23,6 +23,8 @@ import {
 
 interface WeatherWidgetProps {
   config: WeatherConfig
+  colSpan: number
+  rowSpan: number
   language: Language
   t: Translations
   onUpdateConfig: (next: WeatherConfig) => void
@@ -78,10 +80,12 @@ function formatTemp(celsius: number, unit: 'c' | 'f'): number {
 
 export function WeatherWidget({
   config,
+  rowSpan,
   language,
   t,
   onUpdateConfig,
 }: WeatherWidgetProps) {
+  const isCompactHeight = rowSpan === 1
   const [data, setData] = useState<WeatherData | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(false)
@@ -168,8 +172,12 @@ export function WeatherWidget({
       {/* Hover Settings Button */}
       <WidgetSettingsButton
         onClick={() => setModalOpen(true)}
-        title={t.weatherSettingsTitle}
-        className="absolute right-0 top-0 z-10 opacity-0 group-hover/weather:opacity-100 focus:opacity-100"
+        title={isCompactHeight ? t.weatherDetailsTitle : t.weatherSettingsTitle}
+        className={`absolute right-0 top-0 z-10 ${
+          isCompactHeight
+            ? 'opacity-70 hover:opacity-100'
+            : 'opacity-0 group-hover/weather:opacity-100 focus:opacity-100'
+        }`}
       />
 
       {/* Location header (clean, non-cluttered) */}
@@ -198,9 +206,20 @@ export function WeatherWidget({
         </div>
       ) : (
         <>
-          <div className="flex shrink-0 items-center justify-between gap-3">
+          <div
+            onClick={isCompactHeight ? () => setModalOpen(true) : undefined}
+            className={`flex shrink-0 items-center justify-between gap-3 ${
+              isCompactHeight ? 'cursor-pointer' : ''
+            }`}
+          >
             <div className="min-w-0">
-              <div className="font-display text-4xl font-semibold leading-none tracking-tight text-[var(--text)] @sm:text-[2.75rem]">
+              <div
+                className={`font-display font-semibold leading-none tracking-tight text-[var(--text)] ${
+                  isCompactHeight
+                    ? 'text-3xl @sm:text-4xl'
+                    : 'text-4xl @sm:text-[2.75rem]'
+                }`}
+              >
                 {formatTemp(data.temperature, config.unit)}°
               </div>
               <p className="mt-1 truncate text-xs font-medium text-[var(--text-muted)]">
@@ -215,71 +234,136 @@ export function WeatherWidget({
             </div>
           </div>
 
-          <div className="hidden shrink-0 grid-cols-3 gap-2 rounded-xl bg-[var(--surface-subtle)] px-2.5 py-1.5 text-xs @xs:grid">
-            <div>
-              <span className="block truncate text-[10px] text-[var(--text-muted)]">
-                {t.feelsLike}
-              </span>
-              <span className="font-semibold text-[var(--text)]">
-                {formatTemp(data.apparentTemperature, config.unit)}°
-              </span>
-            </div>
-            <div>
-              <span className="flex items-center gap-1 truncate text-[10px] text-[var(--text-muted)]">
-                <Droplets className="h-3 w-3 shrink-0" /> {t.humidity}
-              </span>
-              <span className="font-semibold text-[var(--text)]">
-                {Math.round(data.humidity)}%
-              </span>
-            </div>
-            <div>
-              <span className="flex items-center gap-1 truncate text-[10px] text-[var(--text-muted)]">
-                <Wind className="h-3 w-3 shrink-0" /> {t.wind}
-              </span>
-              <span className="font-semibold text-[var(--text)]">
-                {Math.round(data.windSpeed)} km/h
-              </span>
-            </div>
-          </div>
-
-          <div className="grid shrink-0 grid-cols-3 gap-1 border-t border-[var(--border)] pt-1.5 text-center @sm:gap-2">
-            {data.daily.map((day) => {
-              const [y, m, d] = day.date.split('-').map(Number)
-              const label = new Intl.DateTimeFormat(locale, {
-                weekday: 'short',
-              }).format(new Date(y, m - 1, d))
-              return (
-                <div
-                  key={day.date}
-                  className="flex flex-col items-center gap-0.5 rounded-lg py-0.5"
-                >
-                  <span className="text-[10px] font-medium capitalize text-[var(--text-muted)] @sm:text-[11px]">
-                    {label}
+          {!isCompactHeight && (
+            <>
+              <div className="hidden shrink-0 grid-cols-3 gap-2 rounded-xl bg-[var(--surface-subtle)] px-2.5 py-1.5 text-xs @xs:grid">
+                <div>
+                  <span className="block truncate text-[10px] text-[var(--text-muted)]">
+                    {t.feelsLike}
                   </span>
-                  <WeatherIcon
-                    code={day.code}
-                    className="h-3.5 w-3.5 text-[var(--accent)]"
-                  />
-                  <span className="text-[11px] font-semibold text-[var(--text)]">
-                    {formatTemp(day.max, config.unit)}°{' '}
-                    <span className="font-normal text-[var(--text-muted)]">
-                      {formatTemp(day.min, config.unit)}°
-                    </span>
+                  <span className="font-semibold text-[var(--text)]">
+                    {formatTemp(data.apparentTemperature, config.unit)}°
                   </span>
                 </div>
-              )
-            })}
-          </div>
+                <div>
+                  <span className="flex items-center gap-1 truncate text-[10px] text-[var(--text-muted)]">
+                    <Droplets className="h-3 w-3 shrink-0" /> {t.humidity}
+                  </span>
+                  <span className="font-semibold text-[var(--text)]">
+                    {Math.round(data.humidity)}%
+                  </span>
+                </div>
+                <div>
+                  <span className="flex items-center gap-1 truncate text-[10px] text-[var(--text-muted)]">
+                    <Wind className="h-3 w-3 shrink-0" /> {t.wind}
+                  </span>
+                  <span className="font-semibold text-[var(--text)]">
+                    {Math.round(data.windSpeed)} km/h
+                  </span>
+                </div>
+              </div>
+
+              <div className="grid shrink-0 grid-cols-3 gap-1 border-t border-[var(--border)] pt-1.5 text-center @sm:gap-2">
+                {data.daily.map((day) => {
+                  const [y, m, d] = day.date.split('-').map(Number)
+                  const label = new Intl.DateTimeFormat(locale, {
+                    weekday: 'short',
+                  }).format(new Date(y, m - 1, d))
+                  return (
+                    <div
+                      key={day.date}
+                      className="flex flex-col items-center gap-0.5 rounded-lg py-0.5"
+                    >
+                      <span className="text-[10px] font-medium capitalize text-[var(--text-muted)] @sm:text-[11px]">
+                        {label}
+                      </span>
+                      <WeatherIcon
+                        code={day.code}
+                        className="h-3.5 w-3.5 text-[var(--accent)]"
+                      />
+                      <span className="text-[11px] font-semibold text-[var(--text)]">
+                        {formatTemp(day.max, config.unit)}°{' '}
+                        <span className="font-normal text-[var(--text-muted)]">
+                          {formatTemp(day.min, config.unit)}°
+                        </span>
+                      </span>
+                    </div>
+                  )
+                })}
+              </div>
+            </>
+          )}
         </>
       )}
 
-      {/* Weather Settings Modal */}
+      {/* Weather Details & Settings Modal */}
       <WidgetSettingsModal
         open={modalOpen}
-        title={t.weatherSettingsTitle}
+        title={isCompactHeight ? t.weatherDetailsTitle : t.weatherSettingsTitle}
         closeLabel={t.close}
         onClose={() => setModalOpen(false)}
       >
+        {/* Full forecast & metrics inside modal (handy when widget is compact) */}
+        {data && (
+          <div className="space-y-2.5 border-b border-[var(--border)] pb-4">
+            <div className="grid grid-cols-3 gap-2 rounded-xl bg-[var(--surface-subtle)] px-3 py-2 text-xs">
+              <div>
+                <span className="block truncate text-[10px] text-[var(--text-muted)]">
+                  {t.feelsLike}
+                </span>
+                <span className="font-semibold text-[var(--text)]">
+                  {formatTemp(data.apparentTemperature, config.unit)}°
+                </span>
+              </div>
+              <div>
+                <span className="flex items-center gap-1 truncate text-[10px] text-[var(--text-muted)]">
+                  <Droplets className="h-3 w-3 shrink-0" /> {t.humidity}
+                </span>
+                <span className="font-semibold text-[var(--text)]">
+                  {Math.round(data.humidity)}%
+                </span>
+              </div>
+              <div>
+                <span className="flex items-center gap-1 truncate text-[10px] text-[var(--text-muted)]">
+                  <Wind className="h-3 w-3 shrink-0" /> {t.wind}
+                </span>
+                <span className="font-semibold text-[var(--text)]">
+                  {Math.round(data.windSpeed)} km/h
+                </span>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-3 gap-1.5 text-center">
+              {data.daily.map((day) => {
+                const [y, m, d] = day.date.split('-').map(Number)
+                const label = new Intl.DateTimeFormat(locale, {
+                  weekday: 'short',
+                }).format(new Date(y, m - 1, d))
+                return (
+                  <div
+                    key={day.date}
+                    className="flex flex-col items-center gap-1 rounded-xl bg-[var(--surface-subtle)]/70 py-2"
+                  >
+                    <span className="text-[11px] font-medium capitalize text-[var(--text-muted)]">
+                      {label}
+                    </span>
+                    <WeatherIcon
+                      code={day.code}
+                      className="h-4 w-4 text-[var(--accent)]"
+                    />
+                    <span className="text-xs font-semibold text-[var(--text)]">
+                      {formatTemp(day.max, config.unit)}°{' '}
+                      <span className="font-normal text-[var(--text-muted)]">
+                        {formatTemp(day.min, config.unit)}°
+                      </span>
+                    </span>
+                  </div>
+                )
+              })}
+            </div>
+          </div>
+        )}
+
         {/* City Search */}
         <div className="space-y-2">
           <label className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">

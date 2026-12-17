@@ -7,10 +7,14 @@ import { CalendarWidget } from './components/widgets/CalendarWidget'
 import { ClockWidget } from './components/widgets/ClockWidget'
 import { CountdownWidget } from './components/widgets/CountdownWidget'
 import { HabitsWidget } from './components/widgets/HabitsWidget'
+import { MoodWidget } from './components/widgets/MoodWidget'
 import { NotesWidget } from './components/widgets/NotesWidget'
+import { PetWidget } from './components/widgets/PetWidget'
 import { PhotoWidget } from './components/widgets/PhotoWidget'
 import { PomodoroWidget } from './components/widgets/PomodoroWidget'
 import { QuoteWidget } from './components/widgets/QuoteWidget'
+import { SearchWidget, type BoardTodoRef } from './components/widgets/SearchWidget'
+import { SpotifyWidget } from './components/widgets/SpotifyWidget'
 import { TodoWidget } from './components/widgets/TodoWidget'
 import { WeatherWidget } from './components/widgets/WeatherWidget'
 import { translations } from './i18n/translations'
@@ -143,6 +147,30 @@ export function App() {
     URL.revokeObjectURL(url)
   }
 
+  const allBoardBookmarks = useMemo(
+    () => state.widgets.flatMap((w) => (w.type === 'bookmarks' ? (w.bookmarks ?? []) : [])),
+    [state.widgets],
+  )
+
+  const allBoardTodos = useMemo<BoardTodoRef[]>(
+    () =>
+      state.widgets.flatMap((w) =>
+        w.type === 'todo'
+          ? (w.todos ?? []).map((item) => ({ widgetId: w.id, item }))
+          : [],
+      ),
+    [state.widgets],
+  )
+
+  const handleToggleBoardTodo = (widgetId: string, todoId: string) => {
+    updateWidget(widgetId, (w) => ({
+      ...w,
+      todos: (w.todos ?? []).map((item) =>
+        item.id === todoId ? { ...item, done: !item.done } : item,
+      ),
+    }))
+  }
+
   const renderWidgetContent = (widget: WidgetInstance) => {
     switch (widget.type) {
       case 'clock':
@@ -155,6 +183,8 @@ export function App() {
                 greetingName: '',
               }
             }
+            colSpan={widget.colSpan}
+            rowSpan={widget.rowSpan}
             language={state.language}
             t={t}
             onUpdateConfig={(clockConfig) =>
@@ -166,6 +196,8 @@ export function App() {
         return (
           <TodoWidget
             todos={widget.todos ?? []}
+            colSpan={widget.colSpan}
+            rowSpan={widget.rowSpan}
             t={t}
             onUpdateTodos={(todos) =>
               updateWidget(widget.id, (w) => ({ ...w, todos }))
@@ -176,6 +208,8 @@ export function App() {
         return (
           <CalendarWidget
             events={widget.events ?? []}
+            colSpan={widget.colSpan}
+            rowSpan={widget.rowSpan}
             language={state.language}
             t={t}
             onUpdateEvents={(events) =>
@@ -195,6 +229,8 @@ export function App() {
                 unit: 'c',
               }
             }
+            colSpan={widget.colSpan}
+            rowSpan={widget.rowSpan}
             language={state.language}
             t={t}
             onUpdateConfig={(weatherConfig) =>
@@ -206,6 +242,8 @@ export function App() {
         return (
           <NotesWidget
             text={widget.noteText ?? ''}
+            colSpan={widget.colSpan}
+            rowSpan={widget.rowSpan}
             t={t}
             onUpdateText={(noteText) =>
               updateWidget(widget.id, (w) => ({ ...w, noteText }))
@@ -223,6 +261,8 @@ export function App() {
                 soundEnabled: true,
               }
             }
+            colSpan={widget.colSpan}
+            rowSpan={widget.rowSpan}
             t={t}
             onUpdateConfig={(pomodoroConfig) =>
               updateWidget(widget.id, (w) => ({ ...w, pomodoroConfig }))
@@ -254,6 +294,8 @@ export function App() {
         return (
           <CountdownWidget
             countdowns={widget.countdowns ?? []}
+            colSpan={widget.colSpan}
+            rowSpan={widget.rowSpan}
             language={state.language}
             t={t}
             onUpdateCountdowns={(countdowns) =>
@@ -287,6 +329,80 @@ export function App() {
             }
           />
         )
+      case 'spotify':
+        return (
+          <SpotifyWidget
+            config={
+              widget.spotifyConfig ?? {
+                clientId: import.meta.env.VITE_SPOTIFY_CLIENT_ID ?? '',
+              }
+            }
+            colSpan={widget.colSpan}
+            rowSpan={widget.rowSpan}
+            t={t}
+            onUpdateConfig={(spotifyConfig) =>
+              updateWidget(widget.id, (w) => ({ ...w, spotifyConfig }))
+            }
+          />
+        )
+      case 'search':
+        return (
+          <SearchWidget
+            config={
+              widget.searchConfig ?? {
+                engine: 'google',
+                openInNewTab: true,
+                searchBoard: true,
+              }
+            }
+            colSpan={widget.colSpan}
+            rowSpan={widget.rowSpan}
+            language={state.language}
+            bookmarks={allBoardBookmarks}
+            todos={allBoardTodos}
+            t={t}
+            onUpdateConfig={(searchConfig) =>
+              updateWidget(widget.id, (w) => ({ ...w, searchConfig }))
+            }
+            onToggleTodo={handleToggleBoardTodo}
+          />
+        )
+      case 'mood':
+        return (
+          <MoodWidget
+            entries={widget.moodEntries ?? []}
+            colSpan={widget.colSpan}
+            rowSpan={widget.rowSpan}
+            language={state.language}
+            t={t}
+            onUpdateEntries={(moodEntries) =>
+              updateWidget(widget.id, (w) => ({ ...w, moodEntries }))
+            }
+          />
+        )
+      case 'pet':
+        return (
+          <PetWidget
+            petState={
+              widget.petState ?? {
+                pet: 'lana',
+                hunger: 85,
+                happiness: 90,
+                energy: 85,
+                xp: 0,
+                sleeping: false,
+                lastUpdatedAt: Date.now(),
+              }
+            }
+            colSpan={widget.colSpan}
+            rowSpan={widget.rowSpan}
+            language={state.language}
+            t={t}
+            onUpdatePet={(petState) =>
+              updateWidget(widget.id, (w) => ({ ...w, petState }))
+            }
+          />
+        )
     }
   }
 
@@ -309,7 +425,7 @@ export function App() {
       </button>
 
       {/* Main full-bleed canvas */}
-      <div className="mx-auto flex min-h-screen max-w-7xl flex-col px-4 pb-10 pt-16 sm:px-6 lg:px-8 lg:pt-10 lg:pl-18">
+      <div className="flex min-h-screen w-full flex-col px-4 pb-8 pt-16 sm:px-6 lg:py-6 lg:pr-6 lg:pl-18">
         {/* Widgets Grid */}
         {state.widgets.length === 0 ? (
           <div className="flex flex-1 flex-col items-center justify-center rounded-3xl border border-dashed border-[var(--border)] bg-[var(--surface)]/50 p-10 text-center">

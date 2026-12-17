@@ -275,7 +275,11 @@ export function WidgetCard({
       )}
 
       {/* Widget Content (container query host for responsive sizing) */}
-      <div className="@container min-h-0 flex-1 overflow-y-auto">
+      <div
+        className={`@container min-h-0 flex-1 ${
+          widget.type === 'spotify' ? 'overflow-hidden' : 'overflow-y-auto'
+        }`}
+      >
         {children}
       </div>
 

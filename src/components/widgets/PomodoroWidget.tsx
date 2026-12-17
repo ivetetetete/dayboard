@@ -10,6 +10,8 @@ import {
 
 interface PomodoroWidgetProps {
   config: PomodoroConfig
+  colSpan: number
+  rowSpan: number
   t: Translations
   onUpdateConfig: (next: PomodoroConfig) => void
 }
@@ -45,9 +47,11 @@ function playChime() {
 
 export function PomodoroWidget({
   config,
+  rowSpan,
   t,
   onUpdateConfig,
 }: PomodoroWidgetProps) {
+  const isCompactHeight = rowSpan === 1
   const [mode, setMode] = useState<Mode>('focus')
   const [running, setRunning] = useState(false)
   const [modalOpen, setModalOpen] = useState(false)
@@ -142,7 +146,11 @@ export function PomodoroWidget({
   }
 
   const modeTabs = (
-    <div className="flex items-center gap-1 rounded-xl bg-[var(--surface-subtle)] p-1">
+    <div
+      className={`flex items-center rounded-xl bg-[var(--surface-subtle)] ${
+        isCompactHeight ? 'gap-0.5 p-0.5' : 'gap-1 p-1'
+      }`}
+    >
       {(
         [
           ['focus', t.focusMode],
@@ -154,7 +162,11 @@ export function PomodoroWidget({
           key={m}
           type="button"
           onClick={() => setMode(m)}
-          className={`rounded-lg px-2 py-1 text-[11px] font-semibold transition @sm:px-2.5 ${
+          className={`rounded-lg font-semibold transition ${
+            isCompactHeight
+              ? 'px-1.5 py-0.5 text-[10px]'
+              : 'px-2 py-1 text-[11px] @sm:px-2.5'
+          } ${
             mode === m
               ? 'bg-[var(--surface)] text-[var(--text)] shadow-xs'
               : 'text-[var(--text-muted)] hover:text-[var(--text)]'
@@ -167,7 +179,11 @@ export function PomodoroWidget({
   )
 
   return (
-    <div className="group/pomo relative flex h-full flex-col items-center justify-between gap-2 overflow-hidden">
+    <div
+      className={`group/pomo relative flex h-full flex-col items-center justify-between overflow-hidden ${
+        isCompactHeight ? 'gap-1' : 'gap-2'
+      }`}
+    >
       <div className="absolute right-0 top-0 z-10 flex items-center gap-1 opacity-0 transition group-hover/pomo:opacity-100 focus-within:opacity-100">
         <button
           type="button"
@@ -186,46 +202,92 @@ export function PomodoroWidget({
 
       {modeTabs}
 
-      <div className="flex flex-col items-center justify-center">
-        <div className="font-display text-4xl font-bold leading-none tabular-nums tracking-tight text-[var(--text)] @xs:text-5xl @sm:text-6xl">
-          {mins}:{secs}
-        </div>
-        <div className="mt-2.5 h-1.5 w-36 overflow-hidden rounded-full bg-[var(--surface-subtle)] @sm:w-48">
-          <div
-            className="h-full rounded-full bg-[var(--accent)] transition-all duration-300"
-            style={{ width: `${progress}%` }}
-          />
-        </div>
-      </div>
+      {isCompactHeight ? (
+        <div className="flex w-full items-center justify-center gap-2.5">
+          <div className="flex flex-col items-center">
+            <div className="font-display text-2xl font-bold leading-none tabular-nums tracking-tight text-[var(--text)] @xs:text-3xl">
+              {mins}:{secs}
+            </div>
+            <div className="mt-1 h-1 w-20 overflow-hidden rounded-full bg-[var(--surface-subtle)]">
+              <div
+                className="h-full rounded-full bg-[var(--accent)] transition-all duration-300"
+                style={{ width: `${progress}%` }}
+              />
+            </div>
+          </div>
 
-      <div className="flex items-center gap-2">
-        <button
-          type="button"
-          onClick={handleToggleRun}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--accent)] px-4 py-2 text-xs font-semibold text-[var(--accent-fg)] transition hover:opacity-90"
-        >
-          {running ? (
-            <>
-              <Pause className="h-3.5 w-3.5" />
-              {t.pause}
-            </>
-          ) : (
-            <>
-              <Play className="h-3.5 w-3.5" />
-              {t.start}
-            </>
-          )}
-        </button>
-        <button
-          type="button"
-          onClick={handleReset}
-          aria-label={t.reset}
-          title={t.reset}
-          className="rounded-xl bg-[var(--surface-subtle)] p-2 text-[var(--text-muted)] transition hover:text-[var(--text)]"
-        >
-          <RotateCcw className="h-4 w-4" />
-        </button>
-      </div>
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              onClick={handleToggleRun}
+              aria-label={running ? t.pause : t.start}
+              title={running ? t.pause : t.start}
+              className="inline-flex h-7 items-center gap-1 rounded-xl bg-[var(--accent)] px-2.5 text-[11px] font-semibold text-[var(--accent-fg)] transition hover:opacity-90"
+            >
+              {running ? (
+                <Pause className="h-3.5 w-3.5" />
+              ) : (
+                <Play className="h-3.5 w-3.5" />
+              )}
+              <span className="hidden @xs:inline">
+                {running ? t.pause : t.start}
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={handleReset}
+              aria-label={t.reset}
+              title={t.reset}
+              className="flex h-7 w-7 items-center justify-center rounded-xl bg-[var(--surface-subtle)] text-[var(--text-muted)] transition hover:text-[var(--text)]"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        </div>
+      ) : (
+        <>
+          <div className="flex flex-col items-center justify-center">
+            <div className="font-display text-4xl font-bold leading-none tabular-nums tracking-tight text-[var(--text)] @xs:text-5xl @sm:text-6xl">
+              {mins}:{secs}
+            </div>
+            <div className="mt-2.5 h-1.5 w-36 overflow-hidden rounded-full bg-[var(--surface-subtle)] @sm:w-48">
+              <div
+                className="h-full rounded-full bg-[var(--accent)] transition-all duration-300"
+                style={{ width: `${progress}%` }}
+              />
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={handleToggleRun}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--accent)] px-4 py-2 text-xs font-semibold text-[var(--accent-fg)] transition hover:opacity-90"
+            >
+              {running ? (
+                <>
+                  <Pause className="h-3.5 w-3.5" />
+                  {t.pause}
+                </>
+              ) : (
+                <>
+                  <Play className="h-3.5 w-3.5" />
+                  {t.start}
+                </>
+              )}
+            </button>
+            <button
+              type="button"
+              onClick={handleReset}
+              aria-label={t.reset}
+              title={t.reset}
+              className="rounded-xl bg-[var(--surface-subtle)] p-2 text-[var(--text-muted)] transition hover:text-[var(--text)]"
+            >
+              <RotateCcw className="h-4 w-4" />
+            </button>
+          </div>
+        </>
+      )}
 
       {/* Fullscreen Focus Overlay */}
       {fullscreen &&

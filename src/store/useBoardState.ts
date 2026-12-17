@@ -241,6 +241,56 @@ export function createWidget(
           useCustom: false,
         },
       }
+    case 'spotify':
+      return {
+        id,
+        type: 'spotify',
+        title: t.widgetSpotify,
+        colSpan: colSpan ?? 2,
+        rowSpan: rowSpan ?? 2,
+        spotifyConfig: {
+          clientId: import.meta.env.VITE_SPOTIFY_CLIENT_ID ?? '',
+        },
+      }
+    case 'search':
+      return {
+        id,
+        type: 'search',
+        title: t.widgetSearch,
+        colSpan: colSpan ?? 2,
+        rowSpan: rowSpan ?? 1,
+        searchConfig: {
+          engine: 'google',
+          openInNewTab: true,
+          searchBoard: true,
+        },
+      }
+    case 'mood':
+      return {
+        id,
+        type: 'mood',
+        title: t.widgetMood,
+        colSpan: colSpan ?? 2,
+        rowSpan: rowSpan ?? 2,
+        moodEntries: [],
+      }
+    case 'pet':
+      return {
+        id,
+        type: 'pet',
+        title: t.widgetPet,
+        colSpan: colSpan ?? 2,
+        rowSpan: rowSpan ?? 2,
+        petState: {
+          pet: 'lana',
+          hunger: 85,
+          happiness: 90,
+          energy: 85,
+          xp: 0,
+          sleeping: false,
+          lastUpdatedAt: Date.now(),
+        },
+      }
   }
 }
 
@@ -384,6 +434,10 @@ export function useBoardState() {
           countdown: [1, 2],
           photo: [2, 2],
           quote: [2, 1],
+          spotify: [2, 2],
+          search: [2, 1],
+          mood: [2, 2],
+          pet: [2, 2],
         },
         focus: {
           clock: [2, 2],
@@ -397,6 +451,10 @@ export function useBoardState() {
           countdown: [1, 2],
           photo: [1, 2],
           quote: [2, 1],
+          spotify: [2, 2],
+          search: [2, 1],
+          mood: [1, 2],
+          pet: [1, 2],
         },
         compact: {
           clock: [1, 1],
@@ -410,6 +468,10 @@ export function useBoardState() {
           countdown: [1, 1],
           photo: [1, 2],
           quote: [1, 1],
+          spotify: [2, 1],
+          search: [2, 1],
+          mood: [1, 2],
+          pet: [1, 1],
         },
       }
       const map = sizesByPreset[preset]

@@ -11,13 +11,15 @@ import {
   Hourglass,
   Image,
   LayoutGrid,
+  Music2,
   Palette,
+  PawPrint,
   Pencil,
   Plus,
   Quote,
   RotateCcw,
   Search,
-  Sparkles,
+  Smile,
   StickyNote,
   Timer,
   Trash2,
@@ -191,6 +193,30 @@ export function CustomizeDrawer({
       desc: t.widgetQuoteDesc,
       icon: Quote,
     },
+    {
+      type: 'spotify',
+      label: t.widgetSpotify,
+      desc: t.widgetSpotifyDesc,
+      icon: Music2,
+    },
+    {
+      type: 'search',
+      label: t.widgetSearch,
+      desc: t.widgetSearchDesc,
+      icon: Search,
+    },
+    {
+      type: 'mood',
+      label: t.widgetMood,
+      desc: t.widgetMoodDesc,
+      icon: Smile,
+    },
+    {
+      type: 'pet',
+      label: t.widgetPet,
+      desc: t.widgetPetDesc,
+      icon: PawPrint,
+    },
   ]
 
   const normalize = (s: string) =>
@@ -220,11 +246,7 @@ export function CustomizeDrawer({
       <aside className="relative z-10 flex h-full w-full max-w-sm flex-col border-r border-[var(--border)] bg-[var(--surface)] text-[var(--text)] shadow-2xl">
         {/* Brand & close */}
         <div className="flex items-center justify-between gap-3 border-b border-[var(--border)] px-5 py-4">
-          <div className="flex min-w-0 items-center gap-2.5">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--accent)] text-[var(--accent-fg)] shadow-xs">
-              <Sparkles className="h-4 w-4" />
-            </div>
-            <div className="min-w-0">
+          <div className="min-w-0">
               {editingTitle ? (
                 <input
                   type="text"
@@ -254,7 +276,6 @@ export function CustomizeDrawer({
               <p className="truncate text-[11px] text-[var(--text-muted)]">
                 {t.appTagline}
               </p>
-            </div>
           </div>
 
           <button

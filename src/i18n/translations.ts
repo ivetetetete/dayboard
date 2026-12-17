@@ -82,6 +82,14 @@ export interface Translations {
   widgetPhotoDesc: string
   widgetQuote: string
   widgetQuoteDesc: string
+  widgetSpotify: string
+  widgetSpotifyDesc: string
+  widgetSearch: string
+  widgetSearchDesc: string
+  widgetMood: string
+  widgetMoodDesc: string
+  widgetPet: string
+  widgetPetDesc: string
   // Notes widget
   notesPlaceholder: string
   clearNotes: string
@@ -141,6 +149,66 @@ export interface Translations {
   temperatureUnitLabel: string
   slideshowLabel: string
   manageItemsLabel: string
+  // Spotify widget
+  spotifySettingsTitle: string
+  spotifyClientIdLabel: string
+  spotifyClientIdPlaceholder: string
+  spotifyRedirectUriLabel: string
+  spotifyConnect: string
+  spotifyDisconnect: string
+  spotifyConnected: string
+  spotifyNotConnected: string
+  spotifyConnectCta: string
+  spotifyNothingPlaying: string
+  spotifyLastPlayed: string
+  spotifyNowPlaying: string
+  spotifyPaused: string
+  spotifyCopied: string
+  spotifyCopy: string
+  spotifyAuthError: string
+  // Search widget
+  searchSettingsTitle: string
+  searchPlaceholder: (engine: string) => string
+  searchEngineLabel: string
+  searchOpenNewTabLabel: string
+  searchBoardContentLabel: string
+  searchBoardBookmarks: string
+  searchBoardTodos: string
+  searchOpenUrl: string
+  searchOnEngine: (engine: string) => string
+  // Mood widget
+  moodSettingsTitle: string
+  moodPrompt: string
+  moodNotePlaceholder: string
+  moodWeekSummary: string
+  moodHistoryLabel: string
+  moodHistoryEmpty: string
+  moodClearHistory: string
+  moodLoggedDays: (count: number) => string
+  moodLevel1: string
+  moodLevel2: string
+  moodLevel3: string
+  moodLevel4: string
+  moodLevel5: string
+  moodSave: string
+  moodSaved: string
+  moodEdit: string
+  // Pet widget
+  petSettingsTitle: string
+  petChooseLabel: string
+  petLanaDesc: string
+  petOlafDesc: string
+  petActionPet: string
+  petActionFeed: string
+  petActionPlay: string
+  petActionSleep: string
+  petActionWake: string
+  petStatHunger: string
+  petStatHappiness: string
+  petStatEnergy: string
+  petLevel: (lvl: number) => string
+  petSleepingStatus: string
+  petTapHint: string
   // Quote widget
   customQuotePlaceholder: string
   useDailyQuote: string
@@ -189,6 +257,15 @@ export interface Translations {
   eventPlaceholder: string
   noEventsDay: string
   addEvent: string
+  newEventButton: string
+  eventCount: (n: number) => string
+  // Quick-action modals for compact widgets
+  expandView: string
+  notesEditorTitle: string
+  todoModalTitle: string
+  moodLogTitle: string
+  weatherDetailsTitle: string
+  searchModalTitle: string
   // Weather widget
   searchCityPlaceholder: string
   changeCity: string
@@ -278,6 +355,14 @@ export const translations: Record<Language, Translations> = {
     widgetPhotoDesc: 'Tus fotos o moodboard en el tablero',
     widgetQuote: 'Frase del día',
     widgetQuoteDesc: 'Inspiración diaria o tu propia intención',
+    widgetSpotify: 'Spotify',
+    widgetSpotifyDesc: 'Lo que estás escuchando en tiempo real',
+    widgetSearch: 'Búsqueda rápida',
+    widgetSearchDesc: 'Busca en la web y filtra tus marcadores y tareas',
+    widgetMood: 'Estado de ánimo',
+    widgetMoodDesc: 'Registra cómo te sientes cada día y ve tu semana',
+    widgetPet: 'Mascota (Lana & Olaf)',
+    widgetPetDesc: 'Cuida y juega con Lana la gata o Olaf el perro',
     notesPlaceholder: 'Escribe una nota rápida, idea o recado...',
     clearNotes: 'Vaciar',
     focusMode: 'Enfoque',
@@ -329,6 +414,63 @@ export const translations: Record<Language, Translations> = {
     temperatureUnitLabel: 'Unidad de temperatura',
     slideshowLabel: 'Pase automático de fotos',
     manageItemsLabel: 'Elementos guardados',
+    spotifySettingsTitle: 'Ajustes de Spotify',
+    spotifyClientIdLabel: 'Client ID de Spotify',
+    spotifyClientIdPlaceholder: 'Pega aquí tu Client ID...',
+    spotifyRedirectUriLabel: 'Redirect URI (cópiala en Spotify Dashboard)',
+    spotifyConnect: 'Conectar con Spotify',
+    spotifyDisconnect: 'Desconectar cuenta',
+    spotifyConnected: 'Conectado a Spotify',
+    spotifyNotConnected: 'Conecta tu cuenta de Spotify',
+    spotifyConnectCta: 'Configurar Spotify',
+    spotifyNothingPlaying: 'No hay nada sonando ahora mismo',
+    spotifyLastPlayed: 'Última reproducida',
+    spotifyNowPlaying: 'Sonando ahora',
+    spotifyPaused: 'En pausa',
+    spotifyCopied: 'Copiado',
+    spotifyCopy: 'Copiar',
+    spotifyAuthError: 'No se pudo completar la conexión con Spotify',
+    searchSettingsTitle: 'Ajustes de búsqueda',
+    searchPlaceholder: (engine) => `Buscar en ${engine} o en tu tablero...`,
+    searchEngineLabel: 'Motor predeterminado',
+    searchOpenNewTabLabel: 'Abrir resultados en nueva pestaña',
+    searchBoardContentLabel: 'Filtrar marcadores y tareas del tablero',
+    searchBoardBookmarks: 'Marcadores',
+    searchBoardTodos: 'Tareas',
+    searchOpenUrl: 'Abrir enlace',
+    searchOnEngine: (engine) => `Buscar en ${engine}`,
+    moodSettingsTitle: 'Historial de ánimo',
+    moodPrompt: '¿Cómo te sientes hoy?',
+    moodNotePlaceholder: 'Añade una nota breve sobre hoy...',
+    moodWeekSummary: 'Esta semana',
+    moodHistoryLabel: 'Registros recientes',
+    moodHistoryEmpty: 'Aún no hay registros guardados.',
+    moodClearHistory: 'Borrar historial',
+    moodLoggedDays: (count) =>
+      count === 1 ? '1 día esta semana' : `${count} días esta semana`,
+    moodLevel1: 'Difícil',
+    moodLevel2: 'Bajo',
+    moodLevel3: 'Normal',
+    moodLevel4: 'Bien',
+    moodLevel5: 'Genial',
+    moodSave: 'Guardar',
+    moodSaved: 'Guardado',
+    moodEdit: 'Editar',
+    petSettingsTitle: 'Cuidar mascota',
+    petChooseLabel: 'Elige tu compañero',
+    petLanaDesc: 'Gata atigrada de ojos verdes',
+    petOlafDesc: 'Perrito blanco y esponjoso',
+    petActionPet: 'Acariciar',
+    petActionFeed: 'Comida',
+    petActionPlay: 'Jugar',
+    petActionSleep: 'Siesta',
+    petActionWake: 'Despertar',
+    petStatHunger: 'Comida',
+    petStatHappiness: 'Felicidad',
+    petStatEnergy: 'Energía',
+    petLevel: (lvl) => `Nv. ${lvl}`,
+    petSleepingStatus: 'Durmiendo...',
+    petTapHint: 'Toca para acariciar',
     customQuotePlaceholder: 'Escribe tu frase o intención del día...',
     useDailyQuote: 'Frase diaria',
     writeOwnQuote: 'Mi frase',
@@ -372,6 +514,14 @@ export const translations: Record<Language, Translations> = {
     eventPlaceholder: 'Nuevo recordatorio...',
     noEventsDay: 'Sin planes para este día',
     addEvent: 'Guardar',
+    newEventButton: 'Añadir evento',
+    eventCount: (n) => (n === 1 ? '1 evento' : `${n} eventos`),
+    expandView: 'Ampliar vista',
+    notesEditorTitle: 'Notas rápidas',
+    todoModalTitle: 'Gestionar tareas',
+    moodLogTitle: 'Registrar ánimo',
+    weatherDetailsTitle: 'Detalle del clima',
+    searchModalTitle: 'Búsqueda rápida',
     searchCityPlaceholder: 'Buscar ciudad (ej. Barcelona)...',
     changeCity: 'Cambiar ciudad',
     feelsLike: 'Sensación',
@@ -480,6 +630,14 @@ export const translations: Record<Language, Translations> = {
     widgetPhotoDesc: 'Les teves fotos o moodboard al tauler',
     widgetQuote: 'Frase del dia',
     widgetQuoteDesc: 'Inspiració diària o la teva intenció',
+    widgetSpotify: 'Spotify',
+    widgetSpotifyDesc: 'El que estàs escoltant en temps real',
+    widgetSearch: 'Cerca ràpida',
+    widgetSearchDesc: 'Cerca a la web i filtra els teus marcadors i tasques',
+    widgetMood: 'Estat d’ànim',
+    widgetMoodDesc: 'Registra com et sents cada dia i consulta la setmana',
+    widgetPet: 'Mascota (Lana & Olaf)',
+    widgetPetDesc: 'Cuida i juga amb la Lana o l’Olaf',
     notesPlaceholder: 'Escriu una nota ràpida, idea o encàrrec...',
     clearNotes: 'Buidar',
     focusMode: 'Enfocament',
@@ -531,6 +689,63 @@ export const translations: Record<Language, Translations> = {
     temperatureUnitLabel: 'Unitat de temperatura',
     slideshowLabel: 'Passi automàtic de fotos',
     manageItemsLabel: 'Elements desats',
+    spotifySettingsTitle: 'Ajustos de Spotify',
+    spotifyClientIdLabel: 'Client ID de Spotify',
+    spotifyClientIdPlaceholder: 'Enganxa aquí el teu Client ID...',
+    spotifyRedirectUriLabel: 'Redirect URI (copia-la a Spotify Dashboard)',
+    spotifyConnect: 'Connectar amb Spotify',
+    spotifyDisconnect: 'Desconnectar compte',
+    spotifyConnected: 'Connectat a Spotify',
+    spotifyNotConnected: 'Connecta el teu compte de Spotify',
+    spotifyConnectCta: 'Configurar Spotify',
+    spotifyNothingPlaying: 'No sona res ara mateix',
+    spotifyLastPlayed: 'Última reproduïda',
+    spotifyNowPlaying: 'Sonant ara',
+    spotifyPaused: 'En pausa',
+    spotifyCopied: 'Copiat',
+    spotifyCopy: 'Copiar',
+    spotifyAuthError: 'No s’ha pogut completar la connexió amb Spotify',
+    searchSettingsTitle: 'Configuració de cerca',
+    searchPlaceholder: (engine) => `Cerca a ${engine} o al teu tauler...`,
+    searchEngineLabel: 'Motor predeterminat',
+    searchOpenNewTabLabel: 'Obrir resultats en una pestanya nova',
+    searchBoardContentLabel: 'Filtrar marcadors i tasques del tauler',
+    searchBoardBookmarks: 'Marcadors',
+    searchBoardTodos: 'Tasques',
+    searchOpenUrl: 'Obrir enllaç',
+    searchOnEngine: (engine) => `Cerca a ${engine}`,
+    moodSettingsTitle: 'Historial d’ànim',
+    moodPrompt: 'Com et sents avui?',
+    moodNotePlaceholder: 'Afegeix una nota breu sobre avui...',
+    moodWeekSummary: 'Aquesta setmana',
+    moodHistoryLabel: 'Registres recents',
+    moodHistoryEmpty: 'Encara no hi ha registres desats.',
+    moodClearHistory: 'Esborrar historial',
+    moodLoggedDays: (count) =>
+      count === 1 ? '1 dia aquesta setmana' : `${count} dies aquesta setmana`,
+    moodLevel1: 'Difícil',
+    moodLevel2: 'Baix',
+    moodLevel3: 'Normal',
+    moodLevel4: 'Bé',
+    moodLevel5: 'Genial',
+    moodSave: 'Desar',
+    moodSaved: 'Desat',
+    moodEdit: 'Editar',
+    petSettingsTitle: 'Cuidar mascota',
+    petChooseLabel: 'Tria el teu company',
+    petLanaDesc: 'Gata atigrada d’ulls verds',
+    petOlafDesc: 'Gosset blanc i esponjós',
+    petActionPet: 'Acariciar',
+    petActionFeed: 'Menjar',
+    petActionPlay: 'Jugar',
+    petActionSleep: 'Migdiada',
+    petActionWake: 'Despertar',
+    petStatHunger: 'Menjar',
+    petStatHappiness: 'Felicitat',
+    petStatEnergy: 'Energia',
+    petLevel: (lvl) => `Nv. ${lvl}`,
+    petSleepingStatus: 'Dormint...',
+    petTapHint: 'Toca per acariciar',
     customQuotePlaceholder: 'Escriu la teva frase o intenció del dia...',
     useDailyQuote: 'Frase diària',
     writeOwnQuote: 'La meva frase',
@@ -574,6 +789,14 @@ export const translations: Record<Language, Translations> = {
     eventPlaceholder: 'Nou recordatori...',
     noEventsDay: 'Cap pla per a aquest dia',
     addEvent: 'Desar',
+    newEventButton: 'Afegir esdeveniment',
+    eventCount: (n) => (n === 1 ? '1 esdeveniment' : `${n} esdeveniments`),
+    expandView: 'Ampliar vista',
+    notesEditorTitle: 'Notes ràpides',
+    todoModalTitle: 'Gestionar tasques',
+    moodLogTitle: 'Registrar ànim',
+    weatherDetailsTitle: 'Detall del temps',
+    searchModalTitle: 'Cerca ràpida',
     searchCityPlaceholder: 'Cercar ciutat (ex. Barcelona)...',
     changeCity: 'Canviar ciutat',
     feelsLike: 'Sensació',
@@ -682,6 +905,14 @@ export const translations: Record<Language, Translations> = {
     widgetPhotoDesc: 'Your favorite photos or moodboard',
     widgetQuote: 'Daily quote',
     widgetQuoteDesc: 'Daily inspiration or your own mantra',
+    widgetSpotify: 'Spotify',
+    widgetSpotifyDesc: 'See what you are listening to in real time',
+    widgetSearch: 'Quick Search',
+    widgetSearchDesc: 'Search the web and filter your bookmarks and tasks',
+    widgetMood: 'Mood Tracker',
+    widgetMoodDesc: 'Log how you feel each day and view your week',
+    widgetPet: 'Pet (Lana & Olaf)',
+    widgetPetDesc: 'Care for and play with Lana the cat or Olaf the dog',
     notesPlaceholder: 'Jot down a quick note, idea, or reminder...',
     clearNotes: 'Clear',
     focusMode: 'Focus',
@@ -733,6 +964,63 @@ export const translations: Record<Language, Translations> = {
     temperatureUnitLabel: 'Temperature unit',
     slideshowLabel: 'Auto slideshow',
     manageItemsLabel: 'Saved items',
+    spotifySettingsTitle: 'Spotify settings',
+    spotifyClientIdLabel: 'Spotify Client ID',
+    spotifyClientIdPlaceholder: 'Paste your Client ID here...',
+    spotifyRedirectUriLabel: 'Redirect URI (paste in Spotify Dashboard)',
+    spotifyConnect: 'Connect with Spotify',
+    spotifyDisconnect: 'Disconnect account',
+    spotifyConnected: 'Connected to Spotify',
+    spotifyNotConnected: 'Connect your Spotify account',
+    spotifyConnectCta: 'Set up Spotify',
+    spotifyNothingPlaying: 'Nothing playing right now',
+    spotifyLastPlayed: 'Last played',
+    spotifyNowPlaying: 'Now playing',
+    spotifyPaused: 'Paused',
+    spotifyCopied: 'Copied',
+    spotifyCopy: 'Copy',
+    spotifyAuthError: 'Could not complete Spotify connection',
+    searchSettingsTitle: 'Search settings',
+    searchPlaceholder: (engine) => `Search ${engine} or your board...`,
+    searchEngineLabel: 'Default engine',
+    searchOpenNewTabLabel: 'Open results in a new tab',
+    searchBoardContentLabel: 'Filter board bookmarks and tasks',
+    searchBoardBookmarks: 'Bookmarks',
+    searchBoardTodos: 'Tasks',
+    searchOpenUrl: 'Open URL',
+    searchOnEngine: (engine) => `Search on ${engine}`,
+    moodSettingsTitle: 'Mood history',
+    moodPrompt: 'How are you feeling today?',
+    moodNotePlaceholder: 'Add a quick note about today...',
+    moodWeekSummary: 'This week',
+    moodHistoryLabel: 'Recent entries',
+    moodHistoryEmpty: 'No entries logged yet.',
+    moodClearHistory: 'Clear history',
+    moodLoggedDays: (count) =>
+      count === 1 ? '1 day this week' : `${count} days this week`,
+    moodLevel1: 'Rough',
+    moodLevel2: 'Low',
+    moodLevel3: 'Okay',
+    moodLevel4: 'Good',
+    moodLevel5: 'Great',
+    moodSave: 'Save',
+    moodSaved: 'Saved',
+    moodEdit: 'Edit',
+    petSettingsTitle: 'Care for pet',
+    petChooseLabel: 'Choose your buddy',
+    petLanaDesc: 'Green-eyed tabby cat',
+    petOlafDesc: 'Fluffy white little dog',
+    petActionPet: 'Pet',
+    petActionFeed: 'Feed',
+    petActionPlay: 'Play',
+    petActionSleep: 'Nap',
+    petActionWake: 'Wake up',
+    petStatHunger: 'Food',
+    petStatHappiness: 'Happiness',
+    petStatEnergy: 'Energy',
+    petLevel: (lvl) => `Lv. ${lvl}`,
+    petSleepingStatus: 'Sleeping...',
+    petTapHint: 'Tap to pet',
     customQuotePlaceholder: 'Write your own quote or intention...',
     useDailyQuote: 'Daily quote',
     writeOwnQuote: 'My quote',
@@ -776,6 +1064,14 @@ export const translations: Record<Language, Translations> = {
     eventPlaceholder: 'New reminder...',
     noEventsDay: 'No plans for this day',
     addEvent: 'Save',
+    newEventButton: 'Add event',
+    eventCount: (n) => (n === 1 ? '1 event' : `${n} events`),
+    expandView: 'Expand view',
+    notesEditorTitle: 'Quick notes',
+    todoModalTitle: 'Manage tasks',
+    moodLogTitle: 'Log mood',
+    weatherDetailsTitle: 'Weather details',
+    searchModalTitle: 'Quick search',
     searchCityPlaceholder: 'Search city (e.g. Barcelona)...',
     changeCity: 'Change city',
     feelsLike: 'Feels like',
